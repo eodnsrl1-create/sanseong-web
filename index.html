@@ -5,12 +5,32 @@
 <script>
 (function () {
   var orig = window.fetch.bind(window);
-  var PARTS = ["wasm0.png?v=20261124211115","wasm1.png?v=20261124211115","wasm2.png?v=20261124211115"];
-  var PCK = ["pck0.png?v=20261124211115"];
+  var PARTS = ["wasm0.png?v=20261201163225","wasm1.png?v=20261201163225","wasm2.png?v=20261201163225"];
+  var PCK = ["pck0.png?v=20261201163225","pck1.png?v=20261201163225"];
+  var TOTAL = 61502932, got = 0;
+  function bump(n) {   // 조각을 받는 만큼 로딩 막대·글자 갱신 (T004)
+    got += n;
+    var pc = Math.min(100, Math.floor(got * 100 / TOTAL));
+    var bar = document.getElementById("ss-bar"), txt = document.getElementById("ss-pct");
+    if (bar) bar.style.width = pc + "%";
+    if (txt) txt.textContent = "불러오는 중 " + pc + "% (" + (got / 1048576).toFixed(0) + " / " + (TOTAL / 1048576).toFixed(0) + "MB)";
+  }
+  function part(p) {
+    return orig(p).then(function (r) {
+      if (!r.ok) throw new Error("load failed: " + p);
+      if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { bump(b.byteLength); return b; });
+      var rd = r.body.getReader(), chunks = [];
+      function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(chunks).arrayBuffer();
+          chunks.push(x.value); bump(x.value.byteLength); return pump();
+        });
+      }
+      return pump();
+    });
+  }
   function joined(list, type) {
-    return Promise.all(list.map(function (p) {
-      return orig(p).then(function (r) { if (!r.ok) throw new Error("load failed: " + p); return r.arrayBuffer(); });
-    })).then(function (bufs) {
+    return Promise.all(list.map(part)).then(function (bufs) {
       var blob = new Blob(bufs, { type: type });
       return new Response(blob, { status: 200, headers: { "Content-Type": type, "Content-Length": String(blob.size) } });
     });
@@ -65,7 +85,7 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	background-color: #241e18;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -134,11 +154,17 @@ body {
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
+<style>#status-progress{display:none !important}</style><div id="ss-load" style="position:absolute;left:0;right:0;bottom:0;padding:60px 0 7%;background:linear-gradient(rgba(0,0,0,0),rgba(14,10,6,.85) 45%);text-align:center;font-family:'Noto Sans KR','Noto Sans',sans-serif;color:#f3e6c8;z-index:2">
+<div style="width:56%;max-width:720px;height:14px;margin:0 auto;border:2px solid #c9a24a;border-radius:8px;background:#2a2118;overflow:hidden"><div id="ss-bar" style="width:0%;height:100%;background:#d8b04e;transition:width .2s"></div></div>
+<div id="ss-pct" style="margin-top:8px;font-size:15px;opacity:.85">불러오는 중</div>
+<div id="ss-tip" style="margin:10px auto 0;max-width:86%;font-size:18px;text-shadow:0 1px 3px #000"></div></div>
+<script>(function(){var T=["[동요]한 적에게 충격 공격을 가하면 [패주]해 방어가 0이 됩니다.", "612년 고구려 을지문덕은 살수에서 수나라 대군을 크게 물리쳤습니다.", "[기름] 묻은 적에게 불을 쓰면 [대화재]로 주변까지 화상을 입힙니다.", "[화상] 입은 적에게 물을 쓰면 [연막]으로 이속이 40% 느려집니다.", "645년 고구려 안시성은 당 태종의 대군을 끝내 막아 냈습니다.", "초소 둘을 잇는 [방원진]은 장갑을 30% 올리고 사이 적을 늦춥니다.", "470년 신라는 보은에 삼년산성을 쌓아 3년 만에 공사를 마쳤습니다.", "초소와 망루를 잇는 [학익진]은 막힌 적에게 치명타를 입힙니다.", "망루 둘을 잇는 [연환진]은 회복과 버프 효과를 50% 공유합니다.", "660년 백제 계백은 결사대 5천 명으로 황산벌에서 신라군에 맞섰습니다.", "초소 셋을 나란히 채우는 [어린진]은 막은 적 피해를 25% 늘립니다.", "371년 백제 근초고왕은 고구려 평양성을 공격해 큰 승리를 거두었습니다.", "길 따라 망루 셋을 채우면 [장사진]이 7초마다 일제사격을 합니다.", "성가퀴 두 곳의 [안행진]은 사거리 15%, 공격 10%를 올려 줍니다.", "475년 백제는 한성이 함락되자 웅진으로 도읍을 옮겨 방어에 힘썼습니다.", "불 부대와 마름쇠를 함께 두면 밟은 적에게 [기름]이 묻습니다.", "고구려는 평지성인 국내성과 배후의 환도산성을 짝지어 도성을 지켰습니다.", "같은 병종 카드를 부대 위에 놓으면 체력 40%가 회복되고 강해집니다.", "[봉수대]를 누르면 적을 바로 불러 보너스를 얻을 수 있습니다.", "고구려 산성은 성벽 밖 돌출부인 치를 두어 적을 옆에서 쳤습니다.", "배치한 부대를 철수하면 소모한 군량의 50%를 돌려받습니다.", "삼국시대 산성은 농성에 대비해 성 안에 물을 모으는 집수지를 두었습니다.", "망루에 배치된 부대는 적의 원거리 피해를 30% 덜 받습니다.", "사다리병은 성문을 무시하고 성벽을 넘으니 궁병으로 미리 끊으십시오.", "고구려 고분 벽화에는 말까지 철갑을 두른 개마무사가 그려져 있습니다.", "공성추는 성문을 정면으로 부수니 성문 앞 초소와 화공으로 막으십시오.", "554년 관산성 전투에서 신라가 승리하며 한강 유역 지배력을 굳혔습니다.", "기병이 몰려올 때는 창병 2부대 조합이나 마름쇠로 발을 묶으십시오.", "장터에서 불필요한 카드나 저주를 제거하면 핵심 패가 잘 나옵니다.", "675년 신라군은 매소성 전투에서 당나라 군대를 크게 물리쳤습니다."];var i=Math.floor(Math.random()*T.length);function s(){var e=document.getElementById("ss-tip");if(e){e.textContent="병법 한 줄 · "+T[i%T.length];i++;}}s();setInterval(s,5000);})();</script>
+
 		</div>
 
-		<script src="index.js?v=20261124211115"></script>
+		<script src="index.js?v=20261201163225"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16233136,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23468652,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
