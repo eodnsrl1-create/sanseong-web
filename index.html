@@ -5,9 +5,9 @@
 <script>
 (function () {
   var orig = window.fetch.bind(window);
-  var PARTS = ["wasm0.png?v=20261201163225","wasm1.png?v=20261201163225","wasm2.png?v=20261201163225"];
-  var PCK = ["pck0.png?v=20261201163225","pck1.png?v=20261201163225"];
-  var TOTAL = 61502932, got = 0;
+  var PARTS = ["wasm0.png?v=20261202134459","wasm1.png?v=20261202134459","wasm2.png?v=20261202134459"];
+  var PCK = ["pck0.png?v=20261202134459","pck1.png?v=20261202134459"];
+  var TOTAL = 61809332, got = 0;
   function bump(n) {   // 조각을 받는 만큼 로딩 막대·글자 갱신 (T004)
     got += n;
     var pc = Math.min(100, Math.floor(got * 100 / TOTAL));
@@ -162,9 +162,9 @@ body {
 
 		</div>
 
-		<script src="index.js?v=20261201163225"></script>
+		<script src="index.js?v=20261202134459"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23468652,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23775052,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
